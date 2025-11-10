@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Language Quiz</title>
+
+<style>
+    body {
+        background:#ffecec;
+        font-family: Arial;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:100vh;
+        padding:15px;
+    }
+
+    .card {
+        width: 360px;
+        background:white;
+        padding:20px;
+        border-radius:14px;
+        box-shadow:0 5px 18px rgba(0,0,0,0.15);
+        text-align:center;
+        transition:0.3s;
+    }
+
+    h2 { color:#333; margin-bottom:15px; }
+
+    /* NORMAL BUTTON */
+    .btn {
+        width:100%;
+        padding:12px;
+        margin:8px 0;
+        border:none;
+        border-radius:8px;
+        background:#ff5805;
+        color:white;
+        font-size:16px;
+        cursor:pointer;
+        transition:0.3s;
+    }
+
+    .btn:hover { background:#e95454; }
+
+    /* QUIZ OPTIONS */
+    .opt {
+        background:#f8f4ff;
+        border:1px solid #cfc2ff;
+        color:#333;
+    }
+
+    .opt:hover {
+        background:#e5daff;
+    }
+
+    /* CORRECT ANSWER */
+    .correct {
+        background:#00ff08 !important;
+        color:rgb(0, 0, 0) !important;
+        border:none !important;
+    }
+
+    /* WRONG ANSWER */
+    .wrong {
+        background:#ff0800 !important;
+        color:white !important;
+        border:none !important;
+    }
+
+    /* DISABLED OTHER OPTION */
+    .disabled {
+        pointer-events: none;
+        opacity: 0.5;
+    }
+
+    #nextBtn {
+        background:#44c767;
+        display:none;
+    }
+
+    #nextBtn:hover {
+        background:#37a857;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="card" id="mainCard">
+    <h2>Select Quiz Category</h2>
+
+    <button class="btn" onclick="startQuiz('html')">HTML Quiz</button>
+    <button class="btn" onclick="startQuiz('css')">CSS Quiz</button>
+    <button class="btn" onclick="startQuiz('js')">JavaScript Quiz</button>
+</div>
+
+<script>
+// ------------------- QUESTIONS -------------------
+const questionSet = {
+    html: [
+        { q:"What does HTML stand for?", c:["Hyper Text Markup Language","High Transfer Markup"], a:0 },
+        { q:"HTML is used to?", c:["Structure webpages","Design backend"], a:0 },
+        { q:"Tag for line break?", c:["<lb>","<br>"], a:1 },
+        { q:"HTML pages saved as?", c:[".txt",".html"], a:1 },
+        { q:"Heading tag?", c:["<h1>","<head>"], a:0 }
+    ],
+
+    css: [
+        { q:"CSS stands for?", c:["Cascading Style Sheets","Creative Style System"], a:0 },
+        { q:"CSS used for?", c:["Styling","Database"], a:0 },
+        { q:"Inline CSS uses?", c:["style=' '","css=''"], a:0 },
+        { q:"To change text color?", c:["font-color","color"], a:1 },
+        { q:"CSS file saved as?", c:[".css",".style"], a:0 }
+    ],
+
+    js: [
+        { q:"JavaScript used for?", c:["Frontend logic","Database"], a:0 },
+        { q:"Alert box method?", c:["alert()","show()"], a:0 },
+        { q:"JS file extension?", c:[".js",".jsc"], a:0 },
+        { q:"To print in console?", c:["console.log()","print()"], a:0 },
+        { q:"JavaScript is?", c:["Programming Language","Markup Language"], a:0 }
+    ]
+};
+
+// ------------------- VARIABLES -------------------
+let category = "";
+let index = 0;
+let score = 0;
+
+// ------------------- START QUIZ -------------------
+function startQuiz(cat) {
+    category = cat;
+    index = 0;
+    score = 0;
+    loadQuestion();
+}
+
+// ------------------- LOAD QUESTION -------------------
+function loadQuestion() {
+    const q = questionSet[category][index];
+    
+    document.getElementById("mainCard").innerHTML = `
+        <h2>${category.toUpperCase()} Quiz</h2>
+        <h3>${q.q}</h3>
+
+        <button id="opt0" class="btn opt" onclick="check(0)">${q.c[0]}</button>
+        <button id="opt1" class="btn opt" onclick="check(1)">${q.c[1]}</button>
+
+        <button id="nextBtn" class="btn" onclick="nextQ()">Next</button>
+    `;
+}
+
+// ------------------- CHECK ANSWER -------------------
+function check(choice) {
+    const q = questionSet[category][index];
+
+    let btn0 = document.getElementById("opt0");
+    let btn1 = document.getElementById("opt1");
+
+    // correct
+    if (choice === q.a) {
+        score++;
+        document.getElementById("opt" + choice).classList.add("correct");
+    } 
+    // wrong
+    else {
+        document.getElementById("opt" + choice).classList.add("wrong");
+        document.getElementById("opt" + q.a).classList.add("correct");
+    }
+
+    // disable both buttons
+    btn0.classList.add("disabled");
+    btn1.classList.add("disabled");
+
+    document.getElementById("nextBtn").style.display = "block";
+}
+
+// ------------------- NEXT QUESTION -------------------
+function nextQ() {
+    index++;
+
+    if (index >= questionSet[category].length) {
+        showResult();
+    } else {
+        loadQuestion();
+    }
+}
+
+// ------------------- SHOW RESULT -------------------
+function showResult() {
+    document.getElementById("mainCard").innerHTML = `
+        <h2>Quiz Completed!</h2>
+        <p><b>Your Score:</b> ${score} / 5</p>
+
+        <button class="btn" onclick="location.reload()">Back to Home</button>
+    `;
+}
+</script>
+
+</body>
+</html>
